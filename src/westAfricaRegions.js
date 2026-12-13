@@ -1,0 +1,17 @@
+export const westAfricaRegions = [
+  { id: 'MLI', label: [52.2, 41.8], name: { ru: 'Мали', en: 'Mali', pt: 'Mali' } },
+  { id: 'NER', label: [75.8, 43.5], name: { ru: 'Нигер', en: 'Niger', pt: 'Níger' } },
+  { id: 'SEN', label: [27, 54.5], name: { ru: 'Сенегал', en: 'Senegal', pt: 'Senegal' } },
+  { id: 'GMB', label: [24.6, 59.3], display: [19, 59.5], callout: 'west', name: { ru: 'Гамбия', en: 'The Gambia', pt: 'Gâmbia' } },
+  { id: 'GNB', label: [26.4, 64.6], display: [23, 66], callout: 'west', name: { ru: 'Гвинея-Бисау', en: 'Guinea-Bissau', pt: 'Guiné-Bissau' } },
+  { id: 'GIN', label: [34.5, 68.2], name: { ru: 'Гвинея', en: 'Guinea', pt: 'Guiné' } },
+  { id: 'SLE', label: [33.1, 76.1], display: [28, 77], callout: 'west', name: { ru: 'Сьерра-Леоне', en: 'Sierra Leone', pt: 'Serra Leoa' } },
+  { id: 'LBR', label: [37.2, 82.9], name: { ru: 'Либерия', en: 'Liberia', pt: 'Libéria' } },
+  { id: 'BFA', label: [56.1, 63.6], name: { ru: 'Буркина-Фасо', en: 'Burkina Faso', pt: 'Burquina Faso' } },
+  { id: 'CIV', label: [47.1, 79.3], name: { ru: 'Кот-д’Ивуар', en: 'Côte d’Ivoire', pt: 'Costa do Marfim' } },
+  { id: 'GHA', label: [56.8, 80], name: { ru: 'Гана', en: 'Ghana', pt: 'Gana' } },
+  { id: 'TGO', label: [62.1, 76.4], display: [54, 93], callout: 'south', name: { ru: 'Того', en: 'Togo', pt: 'Togo' } },
+  { id: 'BEN', label: [65.3, 75], display: [73, 93], callout: 'south', name: { ru: 'Бенин', en: 'Benin', pt: 'Benim' } },
+  { id: 'NGA', label: [77, 73.2], name: { ru: 'Нигерия', en: 'Nigeria', pt: 'Nigéria' } },
+  { id: 'CPV', label: [4.2, 45.5], outside: true, compact: true, name: { ru: 'Кабо-Верде', en: 'Cabo Verde', pt: 'Cabo Verde' } },
+]
