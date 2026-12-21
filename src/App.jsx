@@ -182,11 +182,23 @@ function App() {
       </section>
 
       <section className="advantages" aria-label={t.advantagesTitle}>
+        <div className="advantages__marker" aria-hidden="true">
+          <div className="advantages__counter">
+            <div className="advantages__digits">
+              <span>0</span>
+              <div className="advantages__window">
+                {t.advantages.map(([label]) => <span key={label}>{label[1]}</span>)}
+              </div>
+            </div>
+            <div className="advantages__window advantages__labels">
+              {t.advantages.map(([label]) => <span key={label}>{label.split(' / ')[1]}</span>)}
+            </div>
+          </div>
+        </div>
         <div className="advantages__track">
-          {t.advantages.map(([number, title, text]) => (
-            <article className="advantage" key={number}>
-              <div className="advantage__content" data-word-reveal>
-                <span className="advantage__number">{withAnimatedWords(number)}</span>
+          {t.advantages.map(([label, title, text]) => (
+            <article className="advantage" key={label} aria-label={label}>
+              <div data-word-reveal>
                 <h2>{withAnimatedWords(title)}</h2>
                 <p>{withAnimatedWords(text)}</p>
               </div>
@@ -200,9 +212,10 @@ function App() {
           <div className="product__frame">
             {t.productStories.map(([title, alt, description], index) => (
               <article className={`product__slide${index === 0 ? ' is-active' : ''}`} key={index}>
-                <img className="product__photo" src={`/images/${['cocoa.png', 'cashews.png', 'palm-oil.png'][index]}`} alt={alt} loading={index === 0 ? 'eager' : 'lazy'} />
+                <img className="product__photo" src={`/images/${['product-cocoa.webp', 'product-cashew.webp', 'product-palm.webp'][index]}`} alt={alt} loading="lazy" />
                 <div className="product__shade" />
                 <div className="product__copy">
+                  <span className="product__index" aria-hidden="true">0{index + 1} / 0{t.productStories.length}</span>
                   <h2>{title}</h2>
                   <p>{description}</p>
                 </div>

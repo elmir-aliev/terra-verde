@@ -19,6 +19,42 @@ function animateHero(hero) {
     .to(brand, { opacity: 0, duration: 0.32, ease: 'sine.inOut' }, 0.14)
 }
 
+function animateAdvantages(section, reduce) {
+  const steps = section.querySelectorAll('.advantage')
+  const rows = section.querySelectorAll('.advantages__window span')
+  if (!reduce) {
+    const marker = section.querySelector('.advantages__marker')
+    const center = step => step.offsetTop + step.offsetHeight / 2
+    // Keep the marker inside the track while the copy scrolls past it.
+    gsap.fromTo(marker, {
+      y: () => center(steps[0]) - marker.offsetHeight / 2,
+    }, {
+      y: () => center(steps[steps.length - 1]) - marker.offsetHeight / 2,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: steps[0], start: 'center 76%',
+        endTrigger: steps[steps.length - 1], end: 'center 24%',
+        scrub: true, invalidateOnRefresh: true,
+      },
+    })
+  }
+  // Each boundary rolls both the units digit and its matching category.
+  steps.forEach((step, index) => {
+    if (!index) return
+    gsap.fromTo(rows, { yPercent: -100 * (index - 1) }, {
+      yPercent: -100 * index,
+      ease: reduce ? 'steps(1)' : 'power2.inOut',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: step,
+        start: reduce ? 'top center' : 'top 62%',
+        end: reduce ? '+=1' : 'top 38%',
+        scrub: true,
+      },
+    })
+  })
+}
+
 function revealWords(block, mobile) {
   const words = Array.from(block.querySelectorAll('.motion-word'))
   const clamp = gsap.utils.clamp(0, 1)
@@ -55,15 +91,15 @@ function revealWords(block, mobile) {
   })
 }
 
-function revealPhoto(section, mobile, product) {
-  const frame = section.querySelector(product ? '.product__frame' : '.origin__frame')
+function revealPhoto(section, mobile) {
+  const frame = section.querySelector('.origin__frame')
   const photo = frame.querySelector('img')
   const entrance = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: section,
-      start: () => mobile && product ? `top bottom-=${frame.offsetTop}` : 'top bottom',
-      end: mobile && !product ? 'center center' : 'top top',
+      start: 'top bottom',
+      end: mobile ? 'center center' : 'top top',
       scrub: true, invalidateOnRefresh: true,
     },
   })
@@ -73,14 +109,13 @@ function revealPhoto(section, mobile, product) {
   }, { scale: 1, borderRadius: 0, duration: 1 }, 0)
   // The photograph extends 15% above and below its mask.
   entrance.fromTo(photo, { yPercent: -15 / 1.3 }, { yPercent: 0, duration: 1 }, 0)
-  entrance.fromTo(frame.querySelectorAll(product ? '.product__slide:first-child .product__copy' : '.origin__stat'),
-    { opacity: 0 }, { opacity: 1, duration: 0.28, stagger: product ? 0 : 0.055 }, mobile ? 0.48 : 0.61)
+  entrance.fromTo(frame.querySelectorAll('.origin__stat'),
+    { opacity: 0 }, { opacity: 1, duration: 0.28, stagger: 0.055 }, mobile ? 0.48 : 0.61)
 
-  const lastPhoto = product ? frame.querySelector('.product__slide:last-child img') : photo
-  gsap.fromTo(lastPhoto, { yPercent: 0 }, {
+  gsap.fromTo(photo, { yPercent: 0 }, {
     yPercent: 15 / 1.3, ease: 'none', immediateRender: false,
     scrollTrigger: {
-      trigger: section, start: product ? 'bottom bottom' : mobile ? 'center center' : 'top top',
+      trigger: section, start: mobile ? 'center center' : 'top top',
       end: 'bottom top', scrub: true,
     },
   })
@@ -88,22 +123,36 @@ function revealPhoto(section, mobile, product) {
 
 function productStory(section) {
   const slides = Array.from(section.querySelectorAll('.product__slide'))
-  const story = gsap.timeline({
+  const frame = section.querySelector('.product__frame')
+  const first = slides[0]
+  gsap.timeline({
     defaults: { ease: 'none' },
+    scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
+  })
+    .fromTo(frame, { clipPath: 'inset(5% 16% 12% round 28px)' },
+      { clipPath: 'inset(0% 0% 0% round 0px)', duration: 1 }, 0)
+    .fromTo(first.querySelector('img'), { scale: 1.16 }, { scale: 1, duration: 1 }, 0)
+    .fromTo(first.querySelector('.product__copy'), { opacity: 0, y: 32 },
+      { opacity: 1, y: 0, duration: .32 }, .64)
+
+  const story = gsap.timeline({
+    defaults: { ease: 'sine.inOut' },
     scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
   })
-  // Keep the previous photo opaque underneath the incoming one, including on reverse scroll.
+  // Move the opaque slide over the previous one while its photo travels more slowly.
   slides.slice(1).forEach((slide, i) => {
-    const start = i + 0.46
+    const start = i + .4
     const previous = slides[i]
-    story.fromTo(previous.querySelector('.product__copy'), { opacity: 1 },
-      { opacity: 0, duration: 0.16, immediateRender: false }, start)
-      .fromTo(slide, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.38 }, start)
-      .fromTo(slide.querySelector('img'), { scale: 1.08 }, { scale: 1, duration: 0.58, ease: 'power2.out' }, start)
-      .fromTo(slide.querySelector('.product__copy'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, start + 0.18)
-      .set(previous, { autoAlpha: 0 }, start + 0.38)
+    story.fromTo(previous.querySelector('.product__copy'), { opacity: 1, y: 0 },
+      { opacity: 0, y: -48, duration: .14, immediateRender: false }, start - .045)
+      .set(slide, { visibility: 'visible' }, start)
+      .fromTo(slide, { yPercent: 100 }, { yPercent: 0, duration: .44 }, start)
+      .fromTo(slide.querySelector('img'), { yPercent: -76, scale: 1.09 },
+        { yPercent: 0, scale: 1, duration: .44 }, start)
+      .fromTo(slide.querySelector('.product__copy'), { opacity: 0, y: 32 },
+        { opacity: 1, y: 0, duration: .18 }, start + .26)
   })
-  story.set(slides.at(-1), { autoAlpha: 1 }, slides.length - 1)
+  story.set(slides.at(-1), { visibility: 'visible' }, slides.length - .75)
 }
 
 export function setupMotion(root) {
@@ -115,6 +164,7 @@ export function setupMotion(root) {
   }, ({ conditions }) => {
     const { mobile, reduce } = conditions
     const product = root.querySelector('.product')
+    animateAdvantages(root.querySelector('.advantages'), reduce)
     if (reduce) {
       const slides = product.querySelectorAll('.product__slide')
       const showSlide = ({ progress }) => {
@@ -132,8 +182,7 @@ export function setupMotion(root) {
 
     animateHero(root.querySelector('.hero'))
     root.querySelectorAll('[data-word-reveal]').forEach(block => revealWords(block, mobile))
-    revealPhoto(root.querySelector('.origin'), mobile, false)
-    revealPhoto(product, mobile, true)
+    revealPhoto(root.querySelector('.origin'), mobile)
     productStory(product)
 
     root.querySelectorAll('.mission__labels, .contact__intro p, .contact__form, .footer__main').forEach(element => {
