@@ -1,16 +1,12 @@
-import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
+import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { setupMotion } from './motion.js'
 import InteractiveRegionMap from './InteractiveRegionMap.jsx'
 import './App.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const languages = [
-  { code: 'ru', label: 'RU', flag: '🇷🇺', name: 'Русский' },
-  { code: 'en', label: 'EN', flag: '🇬🇧', name: 'English' },
-  { code: 'pt', label: 'PT', flag: '🇵🇹', name: 'Português' },
+  { code: 'ru', label: 'RU', name: 'Русский' },
+  { code: 'en', label: 'EN', name: 'English' },
+  { code: 'pt', label: 'PT', name: 'Português' },
 ]
 
 function withAnimatedWords(content) {
@@ -18,7 +14,7 @@ function withAnimatedWords(content) {
     return content.split(/(\s+)/).filter(Boolean).map((part, index) => (
       /^\s+$/.test(part)
         ? part
-        : <span className="motion-word-mask" key={`${part}-${index}`}><span className="motion-word">{part}</span></span>
+        : <span className="motion-word" key={index}>{part}</span>
     ))
   }
 
@@ -96,6 +92,16 @@ const copy = {
   },
 }
 
+function RollingLabel({ children }) {
+  return (
+    <span className="rolling-label" aria-hidden="true">
+      {Array.from(children, (letter, index) => (
+        <span key={index} style={{ '--delay': `${index * 12}ms` }}>{letter}</span>
+      ))}
+    </span>
+  )
+}
+
 function App() {
   const [language, setLanguage] = useState('ru')
   const [languageOpen, setLanguageOpen] = useState(false)
@@ -120,88 +126,11 @@ function App() {
     }
   }, [])
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.5 })
-    let frame
-    const raf = (time) => {
-      lenis.raf(time)
-      frame = requestAnimationFrame(raf)
-    }
-    frame = requestAnimationFrame(raf)
-    lenis.on('scroll', ScrollTrigger.update)
-    gsap.ticker.lagSmoothing(0)
-
-    const context = gsap.context(() => {
-      const originSection = document.querySelector('.origin')
-      const originFrame = originSection?.querySelector('.origin__frame')
-      const originPhoto = originSection?.querySelector('.origin__photo')
-      if (originSection && originFrame && originPhoto && !window.matchMedia('(max-width: 900px)').matches) {
-        const originStory = gsap.timeline({
-          scrollTrigger: { trigger: originSection, start: 'top 80%', end: 'bottom bottom', scrub: 0.7 },
-        })
-        originStory.fromTo(originFrame,
-          { width: '70%', height: '64%', borderRadius: '2.2cqw', y: '8svh' },
-          { width: '100%', height: '100%', borderRadius: '0cqw', y: '0svh', duration: 1, ease: 'none' },
-          0,
-        )
-        originStory.fromTo(originPhoto, { scale: 1.18 }, { scale: 1, duration: 1, ease: 'none' }, 0)
-      }
-      gsap.utils.toArray('[data-reveal]').forEach((element) => {
-        gsap.fromTo(element,
-          { y: 34, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
-          { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.95, ease: 'power3.out',
-            scrollTrigger: { trigger: element, start: 'top 86%', once: true } },
-        )
-      })
-      const stage = document.querySelector('.product__stage')
-      const slides = gsap.utils.toArray('.product__slide')
-      if (stage && slides.length > 1) {
-        gsap.set(slides.slice(1), { autoAlpha: 0 })
-        const story = gsap.timeline({
-          scrollTrigger: { trigger: stage, start: 'top 25%', end: '+=220%', scrub: 0.75 },
-        })
-        slides.forEach((slide, index) => {
-          if (index === 0) return
-          const start = index === 1 ? 0.45 : 1.05
-          const copy = slide.querySelector('.product__copy')
-          const previousCopy = slides[index - 1].querySelector('.product__copy')
-          story.to(slides[index - 1], { autoAlpha: 0, duration: 0.22, ease: 'none' }, start)
-          story.fromTo(slide, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.22, ease: 'none' }, start)
-          story.to(previousCopy, { autoAlpha: 0, duration: 0.1, ease: 'none' }, start)
-          story.fromTo(copy, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' }, start + 0.12)
-        })
-      }
-    })
-
-    return () => {
-      context.revert()
-      cancelAnimationFrame(frame)
-      lenis.destroy()
-    }
-  }, [])
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray('[data-word-reveal]').forEach((element) => {
-        const words = element.querySelectorAll('.motion-word')
-        gsap.fromTo(words,
-          { color: '#a6a7a4' },
-          { color: '#151619', duration: 0.55, stagger: 0.035, ease: 'none',
-            scrollTrigger: { trigger: element, start: 'top 88%', end: 'bottom 32%', scrub: 0.7 } },
-        )
-      })
-    }, document.querySelector('.landing'))
-
-    ScrollTrigger.refresh()
-    return () => context.revert()
-  }, [language])
+  const landing = useRef(null)
+  useLayoutEffect(() => setupMotion(landing.current), [language])
 
   return (
-    <main className="landing" id="top">
+    <main className="landing" id="top" ref={landing}>
       <section className="hero" aria-label={t.hero}>
         <div className="hero__visual">
           <div className="hero__photo" />
@@ -215,12 +144,15 @@ function App() {
           </div>
         </div>
         <div className="hero__language" ref={languageMenu}>
-          <button className="hero__language-trigger" type="button" aria-label={t.language} aria-expanded={languageOpen} aria-haspopup="listbox" onClick={() => setLanguageOpen((open) => !open)}>
-            <span className="hero__language-flag" aria-hidden="true">{currentLanguage.flag}</span> {currentLanguage.label} <span className={`hero__chevron${languageOpen ? ' is-open' : ''}`} aria-hidden="true" />
+          <button className="hero__language-trigger" type="button" aria-label={`${t.language}, ${currentLanguage.name}`} aria-expanded={languageOpen} aria-haspopup="listbox" onClick={() => setLanguageOpen((open) => !open)}>
+            {currentLanguage.label}
+            <svg className="hero__chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M1.5 4 6 8.5 10.5 4" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
           {languageOpen && <div className="hero__language-menu" role="listbox" aria-label={t.language}>
             {languages.map((item) => <button className="hero__language-option" type="button" role="option" aria-selected={language === item.code} key={item.code} onClick={() => { setLanguage(item.code); setLanguageOpen(false) }}>
-              <span aria-hidden="true">{item.flag}</span><span>{item.name}</span><span className="hero__language-code">{item.label}</span>
+              <span>{item.name}</span><span className="hero__language-code">{item.label}</span>
             </button>)}
           </div>}
         </div>
@@ -253,10 +185,10 @@ function App() {
         <div className="advantages__track">
           {t.advantages.map(([number, title, text]) => (
             <article className="advantage" key={number}>
-              <div className="advantage__content">
-                <span className="advantage__number">{number}</span>
-                <h2>{title}</h2>
-                <p>{text}</p>
+              <div className="advantage__content" data-word-reveal>
+                <span className="advantage__number">{withAnimatedWords(number)}</span>
+                <h2>{withAnimatedWords(title)}</h2>
+                <p>{withAnimatedWords(text)}</p>
               </div>
             </article>
           ))}
@@ -267,7 +199,7 @@ function App() {
         <div className="product__stage">
           <div className="product__frame">
             {t.productStories.map(([title, alt, description], index) => (
-              <article className={`product__slide${index === 0 ? ' is-active' : ''}`} key={title} aria-hidden={index !== 0}>
+              <article className={`product__slide${index === 0 ? ' is-active' : ''}`} key={index}>
                 <img className="product__photo" src={`/images/${['cocoa.png', 'cashews.png', 'palm-oil.png'][index]}`} alt={alt} loading={index === 0 ? 'eager' : 'lazy'} />
                 <div className="product__shade" />
                 <div className="product__copy">
@@ -281,8 +213,8 @@ function App() {
       </section>
 
       <section className="contact" id="contact">
-        <div className="contact__intro" data-reveal>
-          <h2>{t.contactTitle}</h2>
+        <div className="contact__intro">
+          <h2 data-word-reveal>{withAnimatedWords(t.contactTitle)}</h2>
           <p>{t.contactText}</p>
         </div>
         <form className="contact__form" onSubmit={(event) => event.preventDefault()}>
@@ -296,7 +228,9 @@ function App() {
           </div>
           <label className="contact__message">{t.messageLabel}<textarea placeholder={t.messagePlaceholder} /></label>
           <label className="contact__consent"><input required type="checkbox" /> <span>{t.consent}</span></label>
-          <button type="submit">{t.submit} <span aria-hidden="true">↗</span></button>
+          <button type="submit" aria-label={t.submit}>
+            <RollingLabel>{t.submit}</RollingLabel> <span className="contact__arrow" aria-hidden="true">↗</span>
+          </button>
         </form>
       </section>
 
@@ -309,10 +243,11 @@ function App() {
           </div>
           <nav className="footer__nav" aria-label={t.navLabel}>
             <strong>{t.nav[0]}</strong>
-            <a href="#top">{t.nav[1]}</a>
-            <a href="#region">{t.nav[2]}</a>
-            <a href="#product">{t.nav[3]}</a>
-            <a href="#contact">{t.nav[4]}</a>
+            {['#top', '#region', '#product', '#contact'].map((href, index) => (
+              <a href={href} key={href} aria-label={t.nav[index + 1]}>
+                <RollingLabel>{t.nav[index + 1]}</RollingLabel>
+              </a>
+            ))}
           </nav>
           <div className="footer__contacts">
             <strong>{t.contacts}</strong>
@@ -324,7 +259,7 @@ function App() {
         <div className="footer__bottom">
           <span>{t.copyright}</span>
           <span>{t.rules}</span>
-          <a href="#top">{t.backTop}</a>
+          <a href="#top" aria-label={t.backTop}><RollingLabel>{t.backTop}</RollingLabel></a>
         </div>
       </footer>
     </main>
