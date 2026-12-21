@@ -250,7 +250,8 @@
   letter-spacing: -.1cqw;
 }
 
-.origin__stat span { font-size: .86cqw; line-height: 1.5; }
+.origin__stat > span { font-size: .86cqw; line-height: 1.5; }
+.origin__stat [data-percentage] { font-variant-numeric: tabular-nums; }
 
 .region {
   top: var(--region-top);
@@ -774,7 +775,7 @@
   .origin__stats { top: auto; right: 20px; bottom: 20px; width: 50%; }
   .origin__stat { min-height: 82px; }
   .origin__stat strong { font-size: 34px; letter-spacing: -1px; }
-  .origin__stat span { font-size: 10px; }
+  .origin__stat > span { font-size: 10px; }
   .region { height: auto; padding: 70px 22px 60px; }
   .region h2 { position: static; width: auto; }
   .region__map { position: relative; top: auto; left: auto; width: 100%; height: auto; margin-top: 30px; border-radius: 8px; }

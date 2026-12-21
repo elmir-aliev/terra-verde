@@ -171,7 +171,16 @@ function App() {
         <div className="origin__frame">
           <img className="origin__photo" src="/images/cashew.png" alt={t.cashewPhoto} />
           <div className="origin__stats">
-            {t.stats.map(([value, label]) => <div className="origin__stat" key={value}><strong>{value}</strong><span>{label}</span></div>)}
+            {t.stats.map(([value, label]) => (
+              <div className="origin__stat" key={value}>
+                {value.endsWith('%') ? (
+                  <strong aria-label={value}>
+                    <span aria-hidden="true"><span data-percentage={value.slice(0, -1)}>{value.slice(0, -1)}</span>%</span>
+                  </strong>
+                ) : <strong>{value}</strong>}
+                <span>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

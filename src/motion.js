@@ -112,6 +112,15 @@ function revealPhoto(section, mobile) {
   entrance.fromTo(frame.querySelectorAll('.origin__stat'),
     { opacity: 0 }, { opacity: 1, duration: 0.28, stagger: 0.055 }, mobile ? 0.48 : 0.61)
 
+  const ticker = frame.querySelector('[data-percentage]')
+  gsap.fromTo(ticker, { textContent: 0 }, {
+    textContent: Number(ticker.dataset.percentage),
+    snap: { textContent: 1 },
+    duration: 3,
+    ease: 'sine.inOut',
+    scrollTrigger: { trigger: section, start: mobile ? 'center 60%' : 'top 10%', once: true },
+  })
+
   gsap.fromTo(photo, { yPercent: 0 }, {
     yPercent: 15 / 1.3, ease: 'none', immediateRender: false,
     scrollTrigger: {
